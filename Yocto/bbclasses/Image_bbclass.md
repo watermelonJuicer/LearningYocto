@@ -105,84 +105,54 @@ inherit image
 ---
 # image.bbclass task graph
 
-BRANCH-A : old task branch 
-```
-recipe_QA 
-	|-> collect SPDX deps 
-	|-> deploy_source_date_epoch
-	
-|-> collect SPDX deps ----------\
-|-> deploy_source_date_epoch ------ -> create spdx
-
-create_spdx
-
------
-recipe_qa 
-	- check variables &  bbfile for warning of anything that could go wrong. 
-	- doesn't write anything. It just inspect bbfiles variables and make sure everything is working fine. 
-
-deply source date epoch
-	- produces reproducible builds. 
-
-collect spdx deps && create spdx
-	- write files and info related to dependency we installed. 
-	- not so important for now. 
 ```
 
 ## Image.bbclass added task branch
 
+The whole flow of preparing image can be summed up into the flow like 
+
+assemble packages or prepare toolbox -> Assemble the rootfs -> Seal rootfs or freeze rootfs -> convert the rootfs to format -> publish the rootfs -> Final check of rootfs for compilance. 
 
 ```text
-                               ┌────────────────────────────┐
-                               │ do_prepare_recipe_sysroot  │
-                               └──────────────┬─────────────┘
-                                              ▼
-                               ┌────────────────────────────┐
-                               │         do_rootfs          │
-                               └──────────────┬─────────────┘
-                                              ▼
-                               ┌────────────────────────────┐
-                               │     do_flush_pseudodb      │
-                               └──────────────┬─────────────┘
-                                              ▼
-                               ┌────────────────────────────┐
-                               │        do_image_qa         │
-                               └──────────────┬─────────────┘
-                                              ▼
-                               ┌────────────────────────────┐
-                               │          do_image          │
-                               └──────────────┬─────────────┘
-               ┌──────────────────────────────┼──────────────────────────────┐
-               ▼                              ▼                              ▼
-┌────────────────────────────┐ ┌────────────────────────────┐ ┌────────────────────────────┐
-│        do_image_tar        │ │       do_image_jffs2       │ │      do_rootfs_wicenv      │
-└──────────────┬─────────────┘ └──────────────┬─────────────┘ └──────────────┬─────────────┘
-               │                              │                              ▼
-               │                              │               ┌────────────────────────────┐
-               │                              │               │        do_image_wic        │
-               │                              │               └──────────────┬─────────────┘
-               └──────────────────────────────┼──────────────────────────────┘
-                                              ▼
-                               ┌────────────────────────────┐
-                               │     do_image_complete      │
-                               └──────────────┬─────────────┘
-                                              ▼
-                               ┌────────────────────────────┐
-                               │   do_populate_lic_deploy   │
-                               └──────────────┬─────────────┘
-                                              ▼
-                               ┌────────────────────────────┐
-                               │          do_build          │
-                               └────────────────────────────┘
+ G1 PREPARE TOOLBOX     ┌───────────────────────────────┐
+                        │  do_prepare_recipe_sysroot    │
+                        └───────────────┬───────────────┘
+ ═══════════════════════════════════════╪════════════════════════════════════════
+ G2 ASSEMBLE ROOTFS     ┌───────────────▼───────────────┐
+                        │           do_rootfs           │
+                        └───────────────┬───────────────┘
+ ═══════════════════════════════════════╪════════════════════════════════════════
+ G3 SEAL ROOTFS         ┌───────────────▼───────────────┐
+                        │       do_flush_pseudodb       │
+                        └───────────────┬───────────────┘
+                        ┌───────────────▼───────────────┐
+                        │          do_image_qa          │
+                        └───────────────┬───────────────┘
+                        ┌───────────────▼───────────────┐
+                        │           do_image            │   ◄── last write to rootfs
+                        └───────────────┬───────────────┘
+ ═══════════════════════════════════════╪════════════════════════════════════════
+ G4 CONVERT TO FORMATS  ┌───────────────┼───────────────────────────────┐
+                ┌───────▼──────┐ ┌──────▼───────┐ ┌─────────────────────▼──┐
+                │ do_image_tar │ │do_image_jffs2│ │    do_rootfs_wicenv    │
+                └───────┬──────┘ └──────┬───────┘ └────────────┬───────────┘
+                        │               │         ┌────────────▼───────────┐
+                        │               │         │      do_image_wic      │
+                        │               │         └────────────┬───────────┘
+                        └───────────────┼──────────────────────┘
+ ═══════════════════════════════════════╪════════════════════════════════════════
+ G5 PUBLISH             ┌───────────────▼───────────────┐
+                        │       do_image_complete       │
+                        └───────────────┬───────────────┘
+ ═══════════════════════════════════════╪════════════════════════════════════════
+ G6 COMPLIANCE          ┌───────────────▼───────────────┐
+                        │    do_populate_lic_deploy     │
+                        └───────────────┬───────────────┘
+                                        ▼
+                                    do_build
 ```
 
 
+## `do_prepare_recipe_sysroot`
 
-
-
-
-
-
-
-
-
+It mainly prepare the tools which are listed in `DEPENDS` in image.bbclass files. Nothing to do with, packages to be installed. 
