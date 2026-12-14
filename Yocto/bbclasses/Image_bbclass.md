@@ -49,7 +49,6 @@ each entry becomes, `do_image_<fstype>` task.
 
 `EXTRA_IMAGECMD:<fstype>` : Extra arguments for the mkfs tool. 
 example : `EXTRA_IMAGECMD:ext4 = "-i 4096 -L bbroot"`
-
 ### Size 
 `set_image_size` function runs before every `do_image_<type>` function. 
 
@@ -156,3 +155,14 @@ assemble packages or prepare toolbox -> Assemble the rootfs -> Seal rootfs or fr
 ## `do_prepare_recipe_sysroot`
 
 It mainly prepare the tools which are listed in `DEPENDS` in image.bbclass files. Nothing to do with, packages to be installed. 
+
+## `do_rootfs`
+- Generates manifest files, and collects packages to install. 
+- create dependency graph of packages. 
+- Collect packages and installs them using deb or dnf package manager 
+- cleansup the rootfs. 
+
+OUTPUT 
+* gives us the rootfs with all packages cleaned up. everything installed. 
+* will be installed at `IMAGE_ROOTFS = ${WORKDIR}/rootfs`
+
