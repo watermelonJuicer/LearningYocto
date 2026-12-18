@@ -166,3 +166,32 @@ OUTPUT
 * gives us the rootfs with all packages cleaned up. everything installed. 
 * will be installed at `IMAGE_ROOTFS = ${WORKDIR}/rootfs`
 
+## `seal rootfs` part 
+
+seal rootfs part involves 3 functions 
+1. `do_flush_pseudodb`
+2. `do_image_qa`
+3. `do_image`
+
+`do_flush_pseudodb`
+* whole rootfs is owned by system which builts it.
+* Step involves, changing the permission of files in root filesystem, such that on loading image, the remote machine is root not this build machine. 
+
+`do_image_qa`
+- image quality assurance. 
+- does various checks on image, to see its good enough. 
+
+`do_image`
+- last time edits. 
+- turn on reproduceable timestamp rootfs. 
+- Runs `IMAGE_PREPROCESSES_COMMAND` on rootfs. 
+	- here, they are `systemd_present_all` and `reproducible_final_image_task`
+
+
+## `convert to formats`
+
+The task are added on the run by anonymus python function. 
+
+## `do_image_complete`
+
+executes `IMAGE_POSTPROCESS_COMMAND`

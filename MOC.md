@@ -1,13 +1,14 @@
 
 # First Principles 
 
-| File                     | Info                                                                                    |
-| ------------------------ | --------------------------------------------------------------------------------------- |
-| [[OpenEmbedded Project]] | Open Embedded as standalone project. what is it without yocto.                          |
-| [bitbake](bitbake.md)    | info about bitbake as standalone part. what is it without yocto.                        |
-| [oe-core](oe-core.md)    | The second pillar or yocto. as layer                                                    |
-| [[Yocto]]                | Yocto Project. Information can be repetitive, but it gives info how it works and stuff. |
-| [[Commands_and_debuggig]]             | Commands Collected and their use.                                                       |
+| File                      | Info                                                                                    |
+| ------------------------- | --------------------------------------------------------------------------------------- |
+| [[OpenEmbedded Project]]  | Open Embedded as standalone project. what is it without yocto.                          |
+| [bitbake](bitbake.md)     | info about bitbake as standalone part. what is it without yocto.                        |
+| [oe-core](oe-core.md)     | The second pillar or yocto. as layer                                                    |
+| [[Yocto]]                 | Yocto Project. Information can be repetitive, but it gives info how it works and stuff. |
+| [[Commands_and_debuggig]] | Commands Collected and their use.                                                       |
+| [[bitbake_syntax]]        | Basic Syntax to read bitbake files to make sense.                                       |
 
 # Core-image-minimal
 
